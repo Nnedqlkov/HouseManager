@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Apartment Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div th:replace="fragments/layout :: nav"></div>
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-start">
+        <div>
+            <h1 class="mb-2">Apartment <span th:text="${apartment.apartmentNumber}">0</span></h1>
+            <p class="text-muted mb-0">
+                Building:
+                <a th:href="@{/buildings/{id}(id=${apartment.building.id})}"
+                   th:text="${apartment.building.address}">Building</a>
+            </p>
+        </div>
+        <div class="text-end">
+            <span th:if="${apartment.paid}" class="badge text-bg-success">Paid</span>
+            <span th:if="${!apartment.paid}" class="badge text-bg-warning">Unpaid</span>
+            <div class="mt-2">
+                <a class="btn btn-sm btn-outline-primary" th:href="@{/apartments/{id}/edit(id=${apartment.id})}">
+                    Edit
+                </a>
+                <form th:action="@{/apartments/{id}/delete(id=${apartment.id})}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger mt-3" role="alert" th:text="${error}"></div>
+    <div th:if="${success}" class="alert alert-success mt-3" role="alert" th:text="${success}"></div>
+
+    <div class="row g-3 mt-3">
+        <div class="col-md-3">
+            <div class="border rounded p-3 bg-white">
+                <div class="text-muted">Floor</div>
+                <div class="h5 mb-0" th:text="${apartment.floor}">0</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="border rounded p-3 bg-white">
+                <div class="text-muted">Area (m2)</div>
+                <div class="h5 mb-0" th:text="${#numbers.formatDecimal(apartment.area, 1, 2)}">0.00</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="border rounded p-3 bg-white">
+                <div class="text-muted">Has Pet</div>
+                <div class="h5 mb-0" th:text="${apartment.hasPet} ? 'Yes' : 'No'">No</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="border rounded p-3 bg-white">
+                <div class="text-muted">Owner</div>
+                <div class="h6 mb-1" th:text="${apartment.owner.name}">Owner</div>
+                <div class="text-muted small">
+                    Age <span th:text="${apartment.owner.age}">0</span>,
+                    <span th:text="${apartment.owner.usesElevator} ? 'Uses elevator' : 'No elevator'">Uses elevator</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0">Residents</h2>
+            <a class="btn btn-sm btn-primary" th:href="@{/apartments/{id}/residents/add(id=${apartment.id})}">
+                Add Resident
+            </a>
+        </div>
+        <form class="row g-3 mb-3" method="get" th:action="@{/apartments/{id}(id=${apartment.id})}">
+            <input type="hidden" name="sort" th:value="${selectedSort}">
+            <div class="col-md-4">
+                <label class="form-label" for="nameFilter">Name contains</label>
+                <input id="nameFilter" name="nameFilter" type="text" class="form-control" th:value="${nameFilter}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="minAge">Min age</label>
+                <input id="minAge" name="minAge" type="number" min="0" class="form-control" th:value="${minAge}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="maxAge">Max age</label>
+                <input id="maxAge" name="maxAge" type="number" min="0" class="form-control" th:value="${maxAge}">
+            </div>
+            <div class="col-md-2 align-self-end d-grid gap-2">
+                <button type="submit" class="btn btn-outline-primary">Apply</button>
+                <a class="btn btn-outline-secondary"
+                   th:href="@{/apartments/{id}(id=${apartment.id})}">Clear</a>
+            </div>
+        </form>
+
+        <div class="mb-3">
+            <span class="text-muted me-2">Sort by:</span>
+            <a class="me-2"
+               th:classappend="${selectedSort} == 'name' ? 'fw-semibold' : ''"
+               th:href="@{/apartments/{id}(id=${apartment.id}, sort='name', nameFilter=${nameFilter}, minAge=${minAge}, maxAge=${maxAge})}">
+                Name
+            </a>
+            <a th:classappend="${selectedSort} == 'age' ? 'fw-semibold' : ''"
+               th:href="@{/apartments/{id}(id=${apartment.id}, sort='age', nameFilter=${nameFilter}, minAge=${minAge}, maxAge=${maxAge})}">
+                Age
+            </a>
+        </div>
+
+        <table class="table table-striped align-middle">
+            <thead>
+            <tr>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Uses Elevator</th>
+                <th class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="resident : ${residents}">
+                <td th:text="${resident.name}">Resident</td>
+                <td th:text="${resident.age}">0</td>
+                <td>
+                    <span th:if="${resident.usesElevator}" class="badge text-bg-info">Yes</span>
+                    <span th:if="${!resident.usesElevator}" class="badge text-bg-secondary">No</span>
+                </td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-primary"
+                       th:href="@{/apartments/{apartmentId}/residents/{residentId}/edit(apartmentId=${apartment.id}, residentId=${resident.id})}">
+                        Edit
+                    </a>
+                    <form th:if="${resident.owner}"
+                          th:action="@{/apartments/{apartmentId}/residents/{residentId}/delete(apartmentId=${apartment.id}, residentId=${resident.id})}"
+                          method="post"
+                          class="d-inline"
+                          onsubmit="return confirm('Deleting the owner will delete the apartment and all residents. Continue?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                    <form th:if="${!resident.owner}"
+                          th:action="@{/apartments/{apartmentId}/residents/{residentId}/delete(apartmentId=${apartment.id}, residentId=${resident.id})}"
+                          method="post"
+                          class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                    <span th:if="${resident.owner}" class="badge text-bg-light ms-2">Owner</span>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(residents)}">
+                <td colspan="4" class="text-center text-muted">No residents found.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-4">
+        <h2 class="h5 mb-3">Monthly Fee Breakdown (BGN)</h2>
+        <table class="table table-striped align-middle">
+            <tbody>
+            <tr>
+                <th>Area Charge</th>
+                <td>
+                    <span th:text="${#numbers.formatDecimal(breakdown.area, 1, 2)}">0.00</span>
+                    x
+                    <span th:text="${#numbers.formatDecimal(breakdown.ratePerSqM, 1, 2)}">0.00</span>
+                </td>
+                <td class="text-end" th:text="${#numbers.formatDecimal(breakdown.areaCharge, 1, 2)}">0.00</td>
+            </tr>
+            <tr>
+                <th>Elevator Charge</th>
+                <td>
+                    <span th:text="${breakdown.eligibleResidents}">0</span>
+                    x
+                    <span th:text="${#numbers.formatDecimal(breakdown.elevatorFee, 1, 2)}">0.00</span>
+                </td>
+                <td class="text-end" th:text="${#numbers.formatDecimal(breakdown.elevatorCharge, 1, 2)}">0.00</td>
+            </tr>
+            <tr>
+                <th>Pet Fee</th>
+                <td th:text="${breakdown.hasPet} ? 'Applied' : 'Not applied'">Applied</td>
+                <td class="text-end" th:text="${#numbers.formatDecimal(breakdown.petCharge, 1, 2)}">0.00</td>
+            </tr>
+            </tbody>
+            <tfoot>
+            <tr>
+                <th>Total</th>
+                <th></th>
+                <th class="text-end" th:text="${#numbers.formatDecimal(breakdown.total, 1, 2)}">0.00</th>
+            </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <div class="mt-3">
+        <form th:action="@{/apartments/{id}/pay(id=${apartment.id})}" method="post">
+            <button type="submit" class="btn btn-primary" th:disabled="${apartment.paid}">Pay Fee</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

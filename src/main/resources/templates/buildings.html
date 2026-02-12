@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Buildings</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div th:replace="fragments/layout :: nav"></div>
+<div class="container py-4">
+    <h1 class="mb-4">Buildings</h1>
+
+    <form class="row g-3 mb-3" method="get" action="/buildings">
+        <div class="col-md-6">
+            <label class="form-label" for="q">Search by Address</label>
+            <input id="q" name="q" type="text" class="form-control" th:value="${query}">
+        </div>
+        <div class="col-md-3 align-self-end">
+            <button type="submit" class="btn btn-outline-primary">Search</button>
+        </div>
+        <div class="col-md-3 align-self-end text-md-end">
+            <a class="btn btn-primary" href="/buildings/add">Add Building</a>
+        </div>
+    </form>
+
+    <table class="table table-striped align-middle">
+        <thead>
+        <tr>
+            <th>Address</th>
+            <th>Company</th>
+            <th>Employee</th>
+            <th class="text-end">Apartments</th>
+            <th class="text-end">Monthly Fee (BGN)</th>
+            <th class="text-end">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="building : ${buildings}">
+            <td>
+                <a th:href="@{/buildings/{id}(id=${building.id})}" th:text="${building.address}">Address</a>
+            </td>
+            <td>
+                <a th:href="@{/companies/{id}(id=${building.company.id})}" th:text="${building.company.name}">Company</a>
+            </td>
+            <td>
+                <a th:href="@{/employees/{id}(id=${building.employee.id})}" th:text="${building.employee.name}">Employee</a>
+            </td>
+            <td class="text-end" th:text="${building.apartmentCount}">0</td>
+            <td class="text-end" th:text="${#numbers.formatDecimal(building.totalMonthlyFee, 1, 2)}">0.00</td>
+            <td class="text-end">
+                <a class="btn btn-sm btn-outline-primary"
+                   th:href="@{/buildings/{id}/edit(id=${building.id})}">
+                    Edit
+                </a>
+                <form th:action="@{/buildings/{id}/delete(id=${building.id})}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(buildings)}">
+            <td colspan="6" class="text-center text-muted">No buildings found.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

@@ -1,0 +1,4 @@
+Domoupravitel Demo, Ivan Petrov, 1 Vitosha Blvd, 2, 47.000, 2026-01-25T19:35:03.298010200
+Domoupravitel Demo, Ivan Petrov, 1 Vitosha Blvd, 1, 27.00, 2026-01-25T20:32:05.366969900
+Domoupravitel Demo, Ivan Petrov, 1 Vitosha Blvd, 5, 31.00, 2026-01-25T20:39:53.014179200
+Domoupravitel Demo, Xristo Petrov, 1 Vitosha Blvd, 1, 40.25, 2026-01-25T20:48:11.119582100

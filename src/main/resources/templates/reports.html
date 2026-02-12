@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Financial Reports</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div th:replace="fragments/layout :: nav"></div>
+<div class="container py-4">
+    <h1 class="mb-4">Financial Reports</h1>
+
+    <div class="mb-5">
+        <h2 class="h5 mb-3">Companies</h2>
+        <table class="table table-striped align-middle">
+            <thead>
+            <tr>
+                <th>Name</th>
+                <th class="text-end">Total Paid (BGN)</th>
+                <th class="text-end">Total Due (BGN)</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${companyRows}">
+                <td>
+                    <a th:href="@{/companies/{id}(id=${row.company.id})}" th:text="${row.company.name}">Company</a>
+                </td>
+                <td class="text-end" th:text="${#numbers.formatDecimal(row.totalPaid, 1, 2)}">0.00</td>
+                <td class="text-end" th:text="${#numbers.formatDecimal(row.totalDue, 1, 2)}">0.00</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(companyRows)}">
+                <td colspan="3" class="text-center text-muted">No companies found.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mb-5">
+        <h2 class="h5 mb-3">Buildings</h2>
+        <table class="table table-striped align-middle">
+            <thead>
+            <tr>
+                <th>Address</th>
+                <th>Company</th>
+                <th class="text-end">Total Paid (BGN)</th>
+                <th class="text-end">Total Due (BGN)</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${buildingRows}">
+                <td>
+                    <a th:href="@{/buildings/{id}(id=${row.building.id})}" th:text="${row.building.address}">Address</a>
+                </td>
+                <td>
+                    <a th:href="@{/companies/{id}(id=${row.building.company.id})}"
+                       th:text="${row.building.company.name}">Company</a>
+                </td>
+                <td class="text-end" th:text="${#numbers.formatDecimal(row.totalPaid, 1, 2)}">0.00</td>
+                <td class="text-end" th:text="${#numbers.formatDecimal(row.totalDue, 1, 2)}">0.00</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(buildingRows)}">
+                <td colspan="4" class="text-center text-muted">No buildings found.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div>
+        <h2 class="h5 mb-3">Employees</h2>
+        <table class="table table-striped align-middle">
+            <thead>
+            <tr>
+                <th>Name</th>
+                <th>Company</th>
+                <th class="text-end">Total Paid (BGN)</th>
+                <th class="text-end">Total Due (BGN)</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${employeeRows}">
+                <td>
+                    <a th:href="@{/employees/{id}(id=${row.employee.id})}" th:text="${row.employee.name}">Employee</a>
+                </td>
+                <td>
+                    <a th:href="@{/companies/{id}(id=${row.employee.company.id})}"
+                       th:text="${row.employee.company.name}">Company</a>
+                </td>
+                <td class="text-end" th:text="${#numbers.formatDecimal(row.totalPaid, 1, 2)}">0.00</td>
+                <td class="text-end" th:text="${#numbers.formatDecimal(row.totalDue, 1, 2)}">0.00</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(employeeRows)}">
+                <td colspan="4" class="text-center text-muted">No employees found.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

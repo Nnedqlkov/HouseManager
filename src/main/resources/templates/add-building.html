@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add Building</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div th:replace="fragments/layout :: nav"></div>
+<div class="container py-4">
+    <h1 class="mb-4">Add Building</h1>
+
+    <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+    <div th:if="${success}" class="alert alert-success" role="alert" th:text="${success}"></div>
+
+    <form th:action="@{/buildings/add}" method="post" th:object="${buildingForm}" class="row g-3">
+        <div class="col-12">
+            <label class="form-label" for="address">Address</label>
+            <input id="address" type="text" class="form-control" th:field="*{address}" required>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="numberOfFloors">Number of Floors</label>
+            <input id="numberOfFloors" type="number" min="1" class="form-control" th:field="*{numberOfFloors}" required>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="totalArea">Total Area (m2)</label>
+            <input id="totalArea" type="number" min="0" step="0.1" class="form-control" th:field="*{totalArea}" required>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="commonPartsArea">Common Parts Area (m2)</label>
+            <input id="commonPartsArea" type="number" min="0" step="0.1" class="form-control" th:field="*{commonPartsArea}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="maintenanceFeePerSqM">Maintenance Fee per m2 (BGN)</label>
+            <input id="maintenanceFeePerSqM" type="number" min="0" step="0.01" class="form-control" th:field="*{maintenanceFeePerSqM}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="repairFundPerSqM">Repair Fund per m2 (BGN)</label>
+            <input id="repairFundPerSqM" type="number" min="0" step="0.01" class="form-control" th:field="*{repairFundPerSqM}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="elevatorFeePerPerson">Elevator Fee per Person (BGN)</label>
+            <input id="elevatorFeePerPerson" type="number" min="0" step="0.01" class="form-control" th:field="*{elevatorFeePerPerson}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="petFee">Pet Fee (BGN)</label>
+            <input id="petFee" type="number" min="0" step="0.01" class="form-control" th:field="*{petFee}" required>
+        </div>
+        <div class="col-12">
+            <label class="form-label" for="companyId">Company</label>
+            <select id="companyId" class="form-select" th:field="*{companyId}" required>
+                <option value="" disabled selected>Select a company</option>
+                <option th:each="company : ${companies}" th:value="${company.id}" th:text="${company.name}">Company</option>
+            </select>
+            <div th:if="${#lists.isEmpty(companies)}" class="form-text text-danger">
+                No companies found. Add a company before creating a building.
+            </div>
+        </div>
+        <div class="col-12">
+            <label class="form-label" for="employeeId">Preferred Employee (optional)</label>
+            <select id="employeeId" class="form-select" th:field="*{employeeId}">
+                <option value="" selected>Auto-assign least loaded</option>
+                <option th:each="employee : ${employees}" th:value="${employee.id}" th:text="${employee.name}">Employee</option>
+            </select>
+            <div th:if="${#lists.isEmpty(employees)}" class="form-text text-danger">
+                No employees found. Add employees before creating a building.
+            </div>
+            <div class="form-text">
+                Assignment is balanced automatically; a preferred employee is used only if they are least loaded.
+            </div>
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">Save Building</button>
+            <a class="btn btn-outline-secondary" href="/employees">Back to Employees</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>
